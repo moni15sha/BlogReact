@@ -7,6 +7,10 @@ RUN npm ci --omit=dev && npm cache clean --force
 # ---------- Stage 2: minimal runtime image ----------
 FROM node:20-alpine
 ENV NODE_ENV=production
+# Patch OS packages and remove npm/yarn (not needed at runtime -> smaller attack surface)
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+           /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app
 COPY --from=deps --chown=node:node /app/node_modules ./node_modules
 COPY --chown=node:node package*.json ./

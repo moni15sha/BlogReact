@@ -10,9 +10,10 @@ RUN npm run build
 
 # ---------- Stage 2: serve static files with non-root nginx ----------
 FROM nginxinc/nginx-unprivileged:1.27-alpine
+USER root
+RUN apk upgrade --no-cache
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY default.conf.template /etc/nginx/templates/default.conf.template
-USER root
 RUN sed -i 's/listen[[:space:]]*80;/listen 8080;/' /etc/nginx/templates/default.conf.template
 USER nginx
 ENV BACKEND_HOST=backend \
