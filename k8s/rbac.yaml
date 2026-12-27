@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: blog-viewer
+  namespace: blog
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: blog-readonly
+  namespace: blog
+rules:
+  - apiGroups: ["", "apps"]
+    resources: ["pods", "pods/log", "services", "deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: blog-viewer-binding
+  namespace: blog
+subjects:
+  - kind: ServiceAccount
+    name: blog-viewer
+    namespace: blog
+roleRef:
+  kind: Role
+  name: blog-readonly
+  apiGroup: rbac.authorization.k8s.io
